@@ -1,0 +1,104 @@
+﻿<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProcureGuard AI | Autonomous BIS Compliance Engine</title>
+  <script src="https://tailwindcss.com"></script>
+  <script src="https://jsdelivr.net"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
+  <nav class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-10">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <span class="text-2xl">🛡️</span>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight text-white">ProcureGuard AI</h1>
+          <p class="text-xs text-slate-400">Autonomous BIS &amp; GFR 2017 Tender Auditor</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <select id="router" class="bg-slate-800 border border-slate-700 text-xs rounded-lg px-3 py-2 text-slate-200">
+          <option value="openrouter/free">openrouter/free (Auto Zero-Cost)</option>
+          <option value="openrouter/auto">openrouter/auto (Best Live Model)</option>
+        </select>
+        <input id="apiKey" type="password" placeholder="Optional API Key (if not in Env)" class="bg-slate-800 border border-slate-700 text-xs rounded-lg px-3 py-2 text-slate-200 w-52" />
+      </div>
+    </div>
+  </nav>
+  <main class="max-w-7xl mx-auto px-6 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <section class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-sky-400">1. Tender Document Ingestion</h2>
+        <select id="sampleSelect" onchange="loadSample()" class="bg-slate-800 border border-slate-700 text-xs rounded-lg px-2.5 py-1.5 text-slate-300">
+          <option value="pwd">PWD School Tender (#PWD/2026/88)</option>
+          <option value="med">Health Dept Medical (#DHS/MED/2026/104)</option>
+          <option value="grid">Power Grid &amp; Solar (#SPDCL/2026/412)</option>
+        </select>
+      </div>
+      <textarea id="tenderText" rows="13" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs font-mono text-slate-200 focus:outline-none focus:border-sky-500"></textarea>
+      <button id="runBtn" onclick="executeAudit()" class="w-full bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold py-3 rounded-xl transition shadow-lg shadow-sky-500/20">Execute Autonomous BIS Audit</button>
+    </section>
+    <section class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col gap-5">
+      <h2 class="text-sm font-semibold uppercase tracking-wider text-sky-400">2. Compliance Telemetry &amp; Legal Decision</h2>
+      <div id="statusBox" class="hidden bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs text-sky-300 animate-pulse">Running Multi-Agent Pipeline (Spec Extractor -&gt; BIS QCO Registry + Live Search -&gt; GFR 2017 Auditor)...</div>
+      <div id="errorBox" class="hidden bg-red-950/60 border border-red-800 rounded-xl p-4 text-xs text-red-200"></div>
+      <div id="resultsArea" class="hidden flex flex-col gap-5">
+        <div id="healthBanner" class="rounded-xl p-4 border text-sm font-semibold"></div>
+        <div class="grid grid-cols-4 gap-3 text-center">
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3"><div id="kTotal" class="text-2xl font-extrabold text-sky-400">0</div><div class="text-[11px] text-slate-400 uppercase">Audited</div></div>
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3"><div id="kPass" class="text-2xl font-extrabold text-emerald-400">0</div><div class="text-[11px] text-slate-400 uppercase">Compliant</div></div>
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3"><div id="kMiss" class="text-2xl font-extrabold text-rose-400">0</div><div class="text-[11px] text-slate-400 uppercase">Missing QCO</div></div>
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3"><div id="kMis" class="text-2xl font-extrabold text-amber-400">0</div><div class="text-[11px] text-slate-400 uppercase">Mismatch</div></div>
+        </div>
+        <div class="flex gap-2 border-b border-slate-800 pb-2">
+          <button onclick="showTab('report')" id="tab-report" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500 text-slate-950">Audit &amp; Corrigendum</button>
+          <button onclick="showTab('email')" id="tab-email" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300">Bidder Email</button>
+          <button onclick="showTab('json')" id="tab-json" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300">Tool Evidence</button>
+          <button onclick="downloadMd()" class="ml-auto px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Download .MD</button>
+        </div>
+        <div id="view-report" class="prose prose-invert prose-sm max-w-none bg-slate-950 border border-slate-800 rounded-xl p-5 overflow-x-auto"></div>
+        <pre id="view-email" class="hidden bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs text-slate-200 whitespace-pre-wrap"></pre>
+        <pre id="view-json" class="hidden bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs text-emerald-300 overflow-x-auto max-h-96"></pre>
+      </div>
+    </section>
+  </main>
+  <script>
+    const SAMPLES = {
+      pwd: "GOVERNMENT PUBLIC WORKS DEPARTMENT - NOTICE #PWD/2026/88\nIssuing Authority: Chief Engineer, PWD\n1. 500 Nos. - 1200mm Sweep Electric Ceiling Fans, 5-Star. (Standard cited: None)\n2. 2000m - 2.5 sq.mm Single Core PVC Insulated Copper Cable. (Standard cited: IS 694)\n3. 50 MT - High Strength Deformed Steel Bars (Fe 500D). (Standard cited: IS 456)\n4. 300 Nos. - LED Street Light Luminaires, 60W IP66. (Standard cited: None)",
+      med: "DIRECTORATE OF HEALTH SERVICES - TENDER #DHS/MED/2026/104\nIssuing Authority: Central Procurement Cell, DHS\n1. 150 Nos. - Seamless Medical Oxygen Gas Cylinders. (Standard cited: None)\n2. 10,000 Pairs - Sterile Disposable Surgical Rubber Gloves. (Standard cited: IS 4148)\n3. 5 Nos. - Horizontal Cylindrical High-Speed Steam Sterilizer (Autoclave). (Standard cited: None)",
+      grid: "STATE POWER DISTRIBUTION COMPANY LTD - TENDER #SPDCL/2026/412\nIssuing Authority: Chief Engineer, SPDCL\n1. 5,000 Nos. - AC Static Watthour Smart Meters. (Standard cited: IS 13779)\n2. 40 Nos. - 100 kVA Oil Immersed Distribution Transformers. (Standard cited: IS 1180)\n3. 500 Nos. - Crystalline Silicon Solar PV Modules, 540Wp. (Standard cited: None)"
+    };
+    let latestMd = "";
+    function loadSample() { document.getElementById("tenderText").value = SAMPLES[document.getElementById("sampleSelect").value]; }
+    loadSample();
+    function showTab(name) {
+      ["report", "email", "json"].forEach(t => {
+        document.getElementById("view-" + t).classList.toggle("hidden", t !== name);
+        document.getElementById("tab-" + t).className = t === name ? "px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500 text-slate-950" : "px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300";
+      });
+    }
+    async function executeAudit() {
+      const btn = document.getElementById("runBtn"), status = document.getElementById("statusBox"), err = document.getElementById("errorBox"), resArea = document.getElementById("resultsArea");
+      btn.disabled = true; btn.textContent = "Auditing Tender..."; status.classList.remove("hidden"); err.classList.add("hidden"); resArea.classList.add("hidden");
+      try {
+        const resp = await fetch("/api/audit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tender_text: document.getElementById("tenderText").value, router: document.getElementById("router").value, api_key: document.getElementById("apiKey").value }) });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error || "Audit failed");
+        latestMd = data.report_md || "";
+        const u = latestMd.toUpperCase(), total = data.items.length, pass = (u.match(/\| PASS \|/g) || []).length, miss = (u.match(/CRITICAL MISSING/g) || []).length, mis = (u.match(/MISMATCH/g) || []).length, score = Math.round((pass / Math.max(total, 1)) * 100);
+        document.getElementById("kTotal").textContent = total; document.getElementById("kPass").textContent = pass; document.getElementById("kMiss").textContent = miss; document.getElementById("kMis").textContent = mis;
+        const banner = document.getElementById("healthBanner");
+        banner.textContent = `Compliance Health Score: ${score}% - ${score === 100 ? "Compliant with BIS QCOs" : "Action Required under GFR 2017 & BIS Act 2016"}`;
+        banner.className = score >= 50 ? "rounded-xl p-4 border text-sm font-semibold bg-amber-950/50 border-amber-700 text-amber-200" : "rounded-xl p-4 border text-sm font-semibold bg-rose-950/50 border-rose-700 text-rose-200";
+        document.getElementById("view-report").innerHTML = marked.parse(latestMd);
+        document.getElementById("view-email").textContent = `Subject: MANDATORY CORRIGENDUM - BIS Update for Tender ${data.tender_ref}\n\nDear Prospective Bidders,\n\nPursuant to GFR 2017 (Rule 144) and BIS Act 2016 QCOs, an Official Corrigendum has been issued for Tender ${data.tender_ref} (${data.issuing_authority}). Please attach valid BIS/ISI/CRS licenses with your technical bid.\n\nRegards,\nProcurement Compliance Desk (${data.issuing_authority})`;
+        document.getElementById("view-json").textContent = JSON.stringify(data.items, null, 2);
+        showTab("report"); resArea.classList.remove("hidden");
+      } catch (e) { err.textContent = "Pipeline Error: " + e.message; err.classList.remove("hidden"); }
+      finally { status.classList.add("hidden"); btn.disabled = false; btn.textContent = "Execute Autonomous BIS Audit"; }
+    }
+    function downloadMd() { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([latestMd], { type: "text/markdown" })); a.download = "ProcureGuard_Corrigendum.md"; a.click(); }
+  </script>
+</body>
+</html>
