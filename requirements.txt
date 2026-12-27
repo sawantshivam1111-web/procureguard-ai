@@ -1,3 +1,2 @@
 fastapi
 openai
-duckduckgo-search
