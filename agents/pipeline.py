@@ -1,5 +1,5 @@
-﻿import datetime, json, re
-from duckduckgo_search import DDGS
+import datetime, json, re
+DDGS = None
 from openai import OpenAI
 from data.bis_registry import query_bis_registry
 
