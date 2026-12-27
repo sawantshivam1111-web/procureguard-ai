@@ -5,7 +5,7 @@
   <nav class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-10">
     <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <span class="text-2xl">ðŸ›¡ï¸</span>
+        <span class="text-2xl">Ã°Å¸â€ºÂ¡Ã¯Â¸Â</span>
         <div>
           <h1 class="text-lg font-bold tracking-tight text-white">ProcureGuard AI</h1>
           <p class="text-xs text-slate-400">Autonomous BIS &amp; GFR 2017 Tender Auditor</p>
@@ -78,7 +78,7 @@
       try {
         const resp = await fetch("/api/audit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tender_text: document.getElementById("tenderText").value, router: document.getElementById("router").value, api_key: document.getElementById("apiKey").value }) });
         const data = await resp.json();
-        if (!resp.ok) throw new Error(data.error || "Audit failed");
+        if (!resp.ok) throw new Error(data.detail || data.error || "Audit failed");
         latestMd = data.report_md || "";
         const u = latestMd.toUpperCase(), total = data.items.length, pass = (u.match(/\| PASS \|/g) || []).length, miss = (u.match(/CRITICAL MISSING/g) || []).length, mis = (u.match(/MISMATCH/g) || []).length, score = Math.round((pass / Math.max(total, 1)) * 100);
         document.getElementById("kTotal").textContent = total; document.getElementById("kPass").textContent = pass; document.getElementById("kMiss").textContent = miss; document.getElementById("kMis").textContent = mis;
