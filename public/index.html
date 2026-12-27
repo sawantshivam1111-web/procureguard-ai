@@ -1,94 +1,123 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ProcureGuard AI | Autonomous BIS Compliance Engine</title>
+  <title>ProcureGuard — Indian Public Procurement & BIS Compliance Engine</title>
   <style>
-    *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:radial-gradient(circle at top right,#0f172a,#020617 70%);color:#f1f5f9;min-height:100vh}
-    nav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:16px 32px;background:rgba(15,23,42,.88);border-bottom:1px solid #1e293b;position:sticky;top:0;z-index:10}
-    main{max-width:1260px;margin:28px auto;padding:0 24px;display:grid;grid-template-columns:1fr 1.38fr;gap:24px}
-    @media(max-width:900px){main{grid-template-columns:1fr}}
-    section{background:rgba(15,23,42,.78);border:1px solid rgba(56,189,248,.22);border-radius:16px;padding:24px;box-shadow:0 20px 40px rgba(0,0,0,.45)}
-    h1{margin:0;font-size:20px;color:#fff;display:flex;align-items:center;gap:8px}
-    .badge{font-size:10px;text-transform:uppercase;letter-spacing:.08em;padding:3px 8px;border-radius:999px;background:rgba(16,185,129,.12);color:#34d399;border:1px solid rgba(16,185,129,.35)}
-    h2{margin:0 0 14px;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:#38bdf8}
-    select,input,textarea{width:100%;background:#020617;color:#e2e8f0;border:1px solid #334155;border-radius:10px;padding:10px 12px;font-size:12px;margin-bottom:12px}
-    .nav-controls{display:flex;gap:10px;align-items:center}.nav-controls select,.nav-controls input{margin:0;width:auto;min-width:190px}
-    textarea{font-family:ui-monospace,monospace;line-height:1.55;resize:vertical}
-    button{cursor:pointer;border:none;border-radius:10px;padding:10px 14px;font-weight:700;font-size:12px;transition:.15s}
-    #runBtn{width:100%;padding:14px;background:linear-gradient(90deg,#0ea5e9,#22d3ee);color:#020617;font-size:13px;font-weight:800;margin-top:4px}
-    .nodes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;font-size:11px;text-align:center}
-    .node{background:#020617;border:1px solid #1e293b;border-radius:8px;padding:8px;color:#94a3b8}
-    .node.active{border-color:#38bdf8;color:#38bdf8;background:rgba(14,165,233,.08)}
-    #kpiGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
-    #kpiGrid>div{background:#020617;border:1px solid #1e293b;border-radius:10px;padding:12px;text-align:center}
-    .knum{font-size:26px;font-weight:800}.klbl{font-size:10px;color:#94a3b8;text-transform:uppercase;letter-spacing:.06em;margin-top:4px}
-    #healthBanner{padding:14px;border-radius:10px;font-size:13px;font-weight:700;border:1px solid}
-    .risk-high{background:rgba(225,29,72,.14);border-color:#e11d48;color:#fda4af}
-    .risk-med{background:rgba(217,119,6,.14);border-color:#d97706;color:#fcd34d}
-    .risk-ok{background:rgba(16,185,129,.14);border-color:#10b981;color:#6ee7b7}
-    #tabBar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;border-bottom:1px solid #1e293b;padding-bottom:10px}
-    #tabBar button{background:#1e293b;color:#cbd5e1}#tabBar button.sel{background:#0ea5e9;color:#020617}
-    .panel{background:#020617;border:1px solid #1e293b;border-radius:12px;padding:16px;font-size:12px;line-height:1.65;overflow-x:auto}
-    table{width:100%;border-collapse:collapse;margin:10px 0;font-size:12px}
-    th,td{border:1px solid #1e293b;padding:8px 10px;text-align:left}th{background:#0f172a;color:#38bdf8}
-    .hidden{display:none!important}
+    :root { --bg: #F8FAFC; --card: #FFFFFF; --ink: #0F172A; --muted: #475569; --border: #E2E8F0; --accent: #1E3A8A; --accent-hover: #172554; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    header { background: var(--card); border-bottom: 1px solid var(--border); padding: 14px 32px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; position: sticky; top: 0; z-index: 20; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .mark { width: 34px; height: 34px; border-radius: 8px; background: var(--accent); color: #fff; font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; letter-spacing: -0.02em; }
+    .brand-title { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+    .gov-pill { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+    .controls { display: flex; gap: 10px; align-items: center; }
+    select, input, textarea { font-family: inherit; font-size: 13px; color: var(--ink); background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 8px; padding: 9px 12px; transition: border-color .15s, box-shadow .15s; }
+    select:focus, input:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1); }
+    textarea { width: 100%; font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.6; resize: vertical; background: #F8FAFC; }
+    main { max-width: 1280px; margin: 28px auto; padding: 0 24px; display: grid; grid-template-columns: 1fr 1.42fr; gap: 24px; align-items: start; }
+    @media (max-width: 920px) { main { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); }
+    .sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .sec-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin: 0; }
+    .pipeline-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; }
+    .step { font-size: 11.5px; font-weight: 500; color: var(--muted); background: #F8FAFC; border: 1px solid var(--border); border-radius: 7px; padding: 8px 10px; text-align: center; }
+    .step.done { background: #F0FDF4; border-color: #BBF7D0; color: #166534; font-weight: 600; }
+    button { font-family: inherit; cursor: pointer; border-radius: 8px; font-weight: 600; font-size: 13px; padding: 9px 14px; border: 1px solid var(--border); background: #FFFFFF; color: var(--ink); transition: all .15s; }
+    button:hover { background: #F1F5F9; }
+    .btn-primary { width: 100%; padding: 12px 16px; background: var(--accent); color: #FFFFFF; border: none; font-size: 13.5px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12); }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .banner { padding: 14px 16px; border-radius: 8px; font-size: 13.5px; font-weight: 600; border: 1px solid; margin-bottom: 16px; }
+    .b-crit { background: #FEF2F2; border-color: #FECACA; color: #991B1B; }
+    .b-warn { background: #FFFBEB; border-color: #FDE68A; color: #92400E; }
+    .b-ok { background: #F0FDF4; border-color: #BBF7D0; color: #166534; }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+    .kpi { background: #F8FAFC; border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
+    .kpi-v { font-size: 26px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
+    .kpi-l { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-top: 6px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 16px; }
+    .tabs button.active { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin: 12px 0; }
+    th { background: #F8FAFC; color: var(--muted); font-weight: 600; text-transform: uppercase; font-size: 11px; letter-spacing: 0.04em; border-bottom: 2px solid var(--border); padding: 10px; text-align: left; }
+    td { padding: 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    .tag { display: inline-block; padding: 2px 7px; border-radius: 5px; font-size: 11px; font-weight: 600; }
+    .t-pass { background: #DCFCE7; color: #166534; }
+    .t-miss { background: #FEE2E2; color: #991B1B; }
+    .t-mis { background: #FEF3C7; color: #92400E; }
+    pre { background: #F8FAFC; border: 1px solid var(--border); border-radius: 8px; padding: 14px; font-size: 12px; overflow-x: auto; white-space: pre-wrap; margin: 0; }
+    .hidden { display: none !important; }
+    @media print { header, #leftCol, .tabs, .banner, .kpis { display: none !important; } .card { border: none; box-shadow: none; padding: 0; } }
   </style>
 </head>
 <body>
-  <nav>
-    <div>
-      <h1>ProcureGuard AI <span class="badge">GFR 2017 &bull; BIS Act 2016</span></h1>
-      <div style="font-size:12px;color:#94a3b8;margin-top:3px">Autonomous Multi-Agent Procurement &amp; QCO Verification Engine</div>
+  <header>
+    <div class="brand">
+      <div class="mark">PG</div>
+      <div>
+        <div class="brand-title">ProcureGuard <span class="gov-pill">GFR 2017 &bull; BIS Act 2016</span></div>
+        <div class="brand-sub">Automated Indian Public Procurement &amp; Quality Control Order Verification</div>
+      </div>
     </div>
-    <div class="nav-controls">
+    <div class="controls">
       <select id="router">
-        <option value="openrouter/free">openrouter/free (Auto Zero-Cost)</option>
-        <option value="openrouter/auto">openrouter/auto (Best Live Model)</option>
+        <option value="openrouter/free">Model Router: OpenRouter Free</option>
+        <option value="openrouter/auto">Model Router: OpenRouter Auto</option>
       </select>
-      <input id="apiKey" type="password" value="" placeholder="OpenRouter API Key" />
+      <input id="apiKey" type="password" placeholder="Optional OpenRouter Key (for live commentary)" style="width:240px" />
     </div>
-  </nav>  <main>
-    <section>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-        <h2 style="margin:0">01 &bull; Tender Ingestion</h2>
-        <select id="sampleSelect" onchange="loadSample()" style="width:auto;margin:0">
+  </header>  <main>
+    <section id="leftCol" class="card">
+      <div class="sec-head">
+        <h2 class="sec-title">1. Tender Document Input</h2>
+        <select id="sampleSelect" onchange="loadSample()" style="padding:5px 10px;font-size:12px">
           <option value="pwd">PWD School Tender (#PWD/2026/88)</option>
-          <option value="med">Health Dept Medical (#DHS/MED/2026/104)</option>
-          <option value="grid">Power Grid &amp; Solar (#SPDCL/2026/412)</option>
+          <option value="med">Health Dept Tender (#DHS/MED/2026/104)</option>
+          <option value="grid">Power Grid Tender (#SPDCL/2026/412)</option>
         </select>
       </div>
       <textarea id="tenderText" rows="13"></textarea>
-      <div class="nodes">
-        <div id="n1" class="node">1. Spec Extractor</div>
-        <div id="n2" class="node">2. BIS QCO Registry</div>
-        <div id="n3" class="node">3. GFR Legal Auditor</div>
+      <div class="pipeline-bar">
+        <div id="n1" class="step">1. Spec Extraction</div>
+        <div id="n2" class="step">2. BIS QCO Registry</div>
+        <div id="n3" class="step">3. GFR Legal Audit</div>
       </div>
-      <button id="runBtn" onclick="executeAudit()">Execute Autonomous BIS Audit</button>
+      <button id="runBtn" class="btn-primary" onclick="executeAudit()">Run Compliance Audit</button>
     </section>
-    <section>
-      <h2>02 &bull; Autonomous Compliance Decision</h2>
-      <div id="idleBox" class="panel" style="text-align:center;color:#94a3b8;padding:36px">Select a tender or paste custom text on the left and click <b style="color:#38bdf8">Execute Autonomous BIS Audit</b>.</div>
-      <div id="statusBox" class="panel hidden" style="color:#38bdf8">Executing 3-Node Pipeline: Extracting items &rarr; Verifying Indian BIS QCO Registry &rarr; Generating GFR 2017 Legal Corrigendum...</div>
+
+    <section class="card">
+      <div class="sec-head">
+        <h2 class="sec-title">2. Statutory Audit &amp; Corrigendum</h2>
+        <span id="refTag" class="gov-pill hidden"></span>
+      </div>
+      <div id="idleBox" style="padding:48px 20px;text-align:center;color:var(--muted);font-size:13px;border:1px dashed #CBD5E1;border-radius:8px">
+        Select a sample tender or paste procurement specifications on the left, then click <strong>Run Compliance Audit</strong>.
+      </div>
       <div id="resultsArea" class="hidden">
-        <div id="healthBanner"></div>
-        <div id="kpiGrid">
-          <div><div id="kTotal" class="knum" style="color:#38bdf8">0</div><div class="klbl">Audited</div></div>
-          <div><div id="kPass" class="knum" style="color:#34d399">0</div><div class="klbl">Compliant</div></div>
-          <div><div id="kMiss" class="knum" style="color:#f87171">0</div><div class="klbl">Missing QCO</div></div>
-          <div><div id="kMis" class="knum" style="color:#fbbf24">0</div><div class="klbl">Mismatch</div></div>
+        <div id="healthBanner" class="banner"></div>
+        <div class="kpis">
+          <div class="kpi"><div id="kTotal" class="kpi-v">0</div><div class="kpi-l">Items Audited</div></div>
+          <div class="kpi"><div id="kPass" class="kpi-v" style="color:#15803D">0</div><div class="kpi-l">Compliant</div></div>
+          <div class="kpi"><div id="kMiss" class="kpi-v" style="color:#B91C1C">0</div><div class="kpi-l">Missing QCO</div></div>
+          <div class="kpi"><div id="kMis" class="kpi-v" style="color:#B45309">0</div><div class="kpi-l">Mismatch</div></div>
         </div>
-        <div id="tabBar">
-          <button id="t-report" class="sel" onclick="showTab('report')">Audit &amp; Corrigendum</button>
-          <button id="t-email" onclick="showTab('email')">Bidder Email</button>
-          <button id="t-json" onclick="showTab('json')">Tool Evidence (JSON)</button>
-          <button onclick="downloadMd()" style="margin-left:auto;background:rgba(16,185,129,.2);color:#6ee7b7;border:1px solid rgba(16,185,129,.4)">Download .MD</button>
-          <button onclick="window.print()" style="background:rgba(56,189,248,.2);color:#7dd3fc;border:1px solid rgba(56,189,248,.4)">Print / Save PDF</button>
+        <div class="tabs">
+          <button id="t-report" class="active" onclick="showTab('report')">Audit Matrix &amp; Corrigendum</button>
+          <button id="t-email" onclick="showTab('email')">Bidder Notice Email</button>
+          <button id="t-json" onclick="showTab('json')">Verification Payload</button>
+          <div style="margin-left:auto;display:flex;gap:6px">
+            <button onclick="downloadMd()">Export .MD</button>
+            <button onclick="window.print()" style="background:#EFF6FF;color:#1E3A8A;border-color:#BFDBFE">Save PDF</button>
+          </div>
         </div>
-        <div id="v-report" class="panel"></div>
-        <pre id="v-email" class="panel hidden" style="white-space:pre-wrap"></pre>
-        <pre id="v-json" class="panel hidden" style="color:#6ee7b7;max-height:380px"></pre>
+        <div id="v-report" style="font-size:13px"></div>
+        <div id="v-email" class="hidden">
+          <div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button onclick="copyEmail()">Copy Notice Text</button></div>
+          <pre id="emailText"></pre>
+        </div>
+        <pre id="v-json" class="hidden"></pre>
       </div>
     </section>
   </main>
@@ -97,16 +126,17 @@
       "ceiling fan":{code:"IS 374:2019",base:"IS 374",qco:"Mandatory QCO (DPIIT)",risk:"Mandatory ISI mark required under Ceiling Fan QCO; uncertified fans violate GFR Rule 144."},
       "pvc insulated":{code:"IS 694:2010",base:"IS 694",qco:"Mandatory QCO",risk:"Fire safety hazard; valid BIS license under IS 694 mandatory."},
       "copper cable":{code:"IS 694:2010",base:"IS 694",qco:"Mandatory QCO",risk:"Fire safety hazard; valid BIS license under IS 694 mandatory."},
-      "steel bar":{code:"IS 1786:2008",base:"IS 1786",qco:"Mandatory QCO (Ministry of Steel)",risk:"IS 456 is a concrete structural design code, NOT a steel product standard. IS 1786 is mandatory for Fe 500D bars."},
-      "fe 500":{code:"IS 1786:2008",base:"IS 1786",qco:"Mandatory QCO (Ministry of Steel)",risk:"IS 456 governs concrete design, whereas IS 1786 governs Fe 500D steel reinforcement manufacturing."},
+      "steel bar":{code:"IS 1786:2008",base:"IS 1786",qco:"Mandatory QCO (Ministry of Steel)",risk:"IS 456 is a concrete design code, NOT a steel bar product standard. IS 1786 is mandatory for Fe 500D."},
+      "fe 500":{code:"IS 1786:2008",base:"IS 1786",qco:"Mandatory QCO (Ministry of Steel)",risk:"IS 456 governs concrete design, whereas IS 1786 governs Fe 500D steel bar manufacturing."},
       "led street light":{code:"IS 10322 (Part 5/Sec 3):2012",base:"IS 10322",qco:"Mandatory CRS (MeitY)",risk:"Requires mandatory BIS Compulsory Registration Scheme (CRS) R-number."},
-      "oxygen cylinder":{code:"IS 7285 (Part 2):2017",base:"IS 7285",qco:"Mandatory QCO (PESO/DPIIT)",risk:"Life-safety medical gas cylinder; non-ISI cylinders are illegal under BIS Act 2016."},
-      "surgical glove":{code:"IS 13422:1992",base:"IS 13422",qco:"Mandatory QCO (Medical Textiles)",risk:"IS 4148 is for surgical dressings/rubber sheets, NOT sterile surgical gloves (IS 13422)."},
+      "oxygen cylinder":{code:"IS 7285 (Part 2):2017",base:"IS 7285",qco:"Mandatory QCO (PESO/DPIIT)",risk:"Life-safety medical gas cylinder; non-ISI cylinders violate BIS Act 2016."},
+      "surgical glove":{code:"IS 13422:1992",base:"IS 13422",qco:"Mandatory QCO (Medical Textiles)",risk:"IS 4148 covers rubber sheets, NOT sterile disposable surgical gloves (IS 13422)."},
       "autoclave":{code:"IS 3829 (Part 1):1999",base:"IS 3829",qco:"Mandatory QCO",risk:"Hospital sterilization safety standard mandatory under GFR Rule 144."},
       "smart meter":{code:"IS 16444 (Part 1):2015",base:"IS 16444",qco:"Mandatory QCO (Ministry of Power)",risk:"IS 13779 applies to static meters, NOT smart meters with two-way communication (IS 16444)."},
       "transformer":{code:"IS 1180 (Part 1):2014",base:"IS 1180",qco:"Mandatory QCO",risk:"Requires mandatory BIS certification & BEE energy efficiency labeling."},
       "solar pv":{code:"IS 14286:2010 / IEC 61215",base:"IS 14286",qco:"Mandatory QCO (MNRE)",risk:"MNRE Solar Photovoltaics QCO mandates BIS registration prior to deployment."}
-    };    const SAMPLES = {
+    };
+    const SAMPLES = {
       pwd:"GOVERNMENT PUBLIC WORKS DEPARTMENT - NOTICE #PWD/2026/88\nIssuing Authority: Chief Engineer, Public Works Department (PWD)\n1. 500 Nos. - 1200mm Sweep Electric Ceiling Fans, 5-Star. (Standard cited: None)\n2. 2000m - 2.5 sq.mm Single Core PVC Insulated Copper Cable. (Standard cited: IS 694)\n3. 50 MT - High Strength Deformed Steel Bars (Fe 500D). (Standard cited: IS 456)\n4. 300 Nos. - LED Street Light Luminaires, 60W IP66. (Standard cited: None)",
       med:"DIRECTORATE OF HEALTH SERVICES - TENDER #DHS/MED/2026/104\nIssuing Authority: Central Procurement Cell, Directorate of Health Services\n1. 150 Nos. - Seamless Medical Oxygen Gas Cylinders. (Standard cited: None)\n2. 10,000 Pairs - Sterile Disposable Surgical Rubber Gloves. (Standard cited: IS 4148)\n3. 5 Nos. - Horizontal Cylindrical High-Speed Steam Sterilizer (Autoclave). (Standard cited: None)",
       grid:"STATE POWER DISTRIBUTION COMPANY LTD - TENDER #SPDCL/2026/412\nIssuing Authority: Chief Engineer (Materials Management), SPDCL\n1. 5,000 Nos. - AC Static Watthour Smart Meters. (Standard cited: IS 13779)\n2. 40 Nos. - 100 kVA Oil Immersed Distribution Transformers. (Standard cited: IS 1180)\n3. 500 Nos. - Crystalline Silicon Solar PV Modules, 540Wp. (Standard cited: None)"
@@ -114,7 +144,8 @@
     let latestMd = "";
     function loadSample(){document.getElementById("tenderText").value=SAMPLES[document.getElementById("sampleSelect").value]}
     loadSample();
-    function showTab(t){["report","email","json"].forEach(k=>{document.getElementById("v-"+k).classList.toggle("hidden",k!==t);document.getElementById("t-"+k).className=k===t?"sel":""})}
+    function showTab(t){["report","email","json"].forEach(k=>{document.getElementById("v-"+k).classList.toggle("hidden",k!==t);document.getElementById("t-"+k).className=k===t?"active":""})}
+    function copyEmail(){navigator.clipboard.writeText(document.getElementById("emailText").textContent);alert("Bidder notice copied to clipboard.")}
     function parseTender(txt){
       const lines=txt.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
       let ref="REF-2026-AUDIT",auth="Procurement Division";
@@ -136,39 +167,40 @@
       return {ref,auth,items};
     }
     async function executeAudit(){
-      const btn=document.getElementById("runBtn"),idle=document.getElementById("idleBox"),st=document.getElementById("statusBox"),res=document.getElementById("resultsArea");
-      btn.disabled=true;btn.textContent="Auditing Tender...";idle.classList.add("hidden");st.classList.remove("hidden");res.classList.add("hidden");
-      ["n1","n2","n3"].forEach(id=>document.getElementById(id).classList.add("active"));
+      const btn=document.getElementById("runBtn"),idle=document.getElementById("idleBox"),res=document.getElementById("resultsArea");
+      btn.disabled=true;btn.textContent="Auditing Specifications...";
+      ["n1","n2","n3"].forEach(id=>document.getElementById(id).classList.add("done"));
       const parsed=parseTender(document.getElementById("tenderText").value);
       const today=new Date().toLocaleDateString("en-GB",{day:"2-digit",month:"long",year:"numeric"});
       const total=parsed.items.length,pass=parsed.items.filter(x=>x.status==="PASS").length,miss=parsed.items.filter(x=>x.status==="CRITICAL MISSING").length,mis=parsed.items.filter(x=>x.status==="MISMATCH").length;
       const score=Math.round((pass/Math.max(total,1))*100);
       const failed=parsed.items.filter(x=>x.status!=="PASS");
-      let rows=parsed.items.map(x=>`<tr><td><b>${x.item}</b></td><td>${x.cited}</td><td><code>${x.mandatory}</code></td><td>${x.qco}</td><td><b>${x.status}</b></td><td>${x.risk}</td></tr>`).join("");
-      let corrRows=failed.map((x,i)=>`<tr><td>${i+1}</td><td>${x.item}</td><td>${x.cited}</td><td><b>${x.mandatory} (${x.qco})</b></td></tr>`).join("");
+      let rows=parsed.items.map(x=>{
+        const cls=x.status==="PASS"?"t-pass":(x.status==="MISMATCH"?"t-mis":"t-miss");
+        return `<tr><td><strong>${x.item}</strong></td><td>${x.cited}</td><td><code>${x.mandatory}</code></td><td>${x.qco}</td><td><span class="tag ${cls}">${x.status}</span></td><td>${x.risk}</td></tr>`;
+      }).join("");
+      let corrRows=failed.map((x,i)=>`<tr><td>${i+1}</td><td>${x.item}</td><td>${x.cited}</td><td><strong>${x.mandatory} (${x.qco})</strong></td></tr>`).join("");
       let aiSummary="";
       const key=document.getElementById("apiKey").value.trim(),router=document.getElementById("router").value;
-      const apiBase="https://openrouter.ai"+"/api/v1/chat/completions";
+      const ep="https://openrouter.ai"+"/api/v1/chat/completions";
       if(key){
         try{
-          const r=await fetch(apiBase,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},body:JSON.stringify({model:router,max_tokens:500,messages:[{role:"user",content:`Write a crisp 3-sentence statutory procurement audit summary for Tender ${parsed.ref} (${parsed.auth}) under GFR 2017 Rule 144 & BIS Act 2016 based on these findings: ${JSON.stringify(failed)}`}]} )});
-          const j=await r.json();
-          const c=j?.choices?.[0]?.message?.content||"";
-          if(c.trim()) aiSummary=`<div style="background:rgba(14,165,233,.08);border-left:3px solid #38bdf8;padding:10px 14px;margin-bottom:14px;border-radius:6px"><b>AI Legal Auditor Assessment (${router}):</b> ${c.replace(/<think>[\s\S]*?<\/think>/g,"").trim()}</div>`;
+          const r=await fetch(ep,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},body:JSON.stringify({model:router,max_tokens:350,messages:[{role:"user",content:`Write a concise 2-sentence statutory procurement audit note for Tender ${parsed.ref} (${parsed.auth}) under GFR 2017 Rule 144 & BIS Act 2016: ${JSON.stringify(failed)}`}]})});
+          const j=await r.json(),c=(j?.choices?.[0]?.message?.content||"").replace(/[\s\S]*?<\/think>/g,"").trim();
+          if(c) aiSummary=`<div style="background:#F8FAFC;border-left:3px solid #1E3A8A;padding:10px 14px;margin-bottom:16px;border-radius:4px"><strong>Auditor Commentary (${router}):</strong> ${c}</div>`;
         }catch(e){}
       }
+      const rt=document.getElementById("refTag");rt.textContent=parsed.ref;rt.classList.remove("hidden");
       document.getElementById("kTotal").textContent=total;document.getElementById("kPass").textContent=pass;document.getElementById("kMiss").textContent=miss;document.getElementById("kMis").textContent=mis;
       const hb=document.getElementById("healthBanner");
-      hb.textContent=`Compliance Health Score: ${score}% â€” ${score===100?"Fully Compliant with BIS QCOs":"CRITICAL REJECTION RISK under GFR 2017 Rule 144 & BIS Act 2016"}`;
-      hb.className=score===100?"risk-ok":(score>=50?"risk-med":"risk-high");
-      document.getElementById("v-report").innerHTML=`${aiSummary}<h3 style="color:#38bdf8;margin-top:0">1. Compliance Audit Matrix (${parsed.ref})</h3><table><thead><tr><th>Item</th><th>Cited</th><th>Mandatory BIS</th><th>Order</th><th>Status</th><th>Statutory Risk</th></tr></thead><tbody>${rows}</tbody></table><h3 style="color:#38bdf8">2. Official Tender Corrigendum Notice</h3><p><b>Issuing Authority:</b> ${parsed.auth} &bull; <b>Tender Ref:</b> ${parsed.ref} &bull; <b>Date:</b> ${today}</p><p>Pursuant to <b>Rule 144 of the General Financial Rules (GFR), 2017</b> and mandatory Quality Control Orders notified under the <b>Bureau of Indian Standards (BIS) Act, 2016</b>, the technical specifications for failed line items are hereby amended as follows:</p><table><thead><tr><th>#</th><th>Line Item</th><th>Existing Standard</th><th>Amended Mandatory BIS Standard</th></tr></thead><tbody>${corrRows}</tbody></table><p><i>Issued by: ProcureGuard AI Autonomous Compliance Engine</i></p>`;
-      latestMd=`# Compliance Audit & Official Corrigendum (${parsed.ref})\n**Authority:** ${parsed.auth} | **Date:** ${today}\n\n`+parsed.items.map(x=>`- **${x.item}**: Cited \`${x.cited}\` -> Mandatory \`${x.mandatory}\` [**${x.status}**] (${x.risk})`).join("\n");
-      document.getElementById("v-email").textContent=`Subject: MANDATORY CORRIGENDUM NOTICE - BIS Compliance Update for Tender ${parsed.ref}\n\nDear Prospective Bidders,\n\nPursuant to Rule 144 of the General Financial Rules (GFR), 2017 and mandatory Quality Control Orders (QCOs) under the BIS Act, 2016, an Official Corrigendum has been issued for Tender ${parsed.ref} (${parsed.auth}). Please ensure valid BIS/ISI/CRS licenses are enclosed with your technical bid.\n\nRegards,\nProcurement Compliance Desk (${parsed.auth})`;
+      hb.textContent=`Compliance Score: ${score}% — ${score===100?"Compliant with all verified BIS QCO mandates":"Non-Compliant under GFR 2017 Rule 144 & BIS Act 2016 — Corrigendum Required"}`;
+      hb.className="banner "+(score===100?"b-ok":(score>=50?"b-warn":"b-crit"));
+      document.getElementById("v-report").innerHTML=`${aiSummary}<h3 style="margin:0 0 8px;font-size:14px">1. Statutory Compliance Matrix (${parsed.ref})</h3><table><thead><tr><th>Line Item</th><th>Cited</th><th>Mandatory BIS</th><th>Order</th><th>Status</th><th>Regulatory Risk</th></tr></thead><tbody>${rows}</tbody></table><h3 style="margin:20px 0 8px;font-size:14px">2. Official Tender Corrigendum Notice</h3><p style="color:var(--muted);margin:0 0 10px"><strong>Authority:</strong> ${parsed.auth} &bull; <strong>Tender Ref:</strong> ${parsed.ref} &bull; <strong>Date:</strong> ${today}</p><p style="margin:0 0 10px">Pursuant to <strong>Rule 144 of the General Financial Rules (GFR), 2017</strong> and mandatory Quality Control Orders notified under the <strong>Bureau of Indian Standards (BIS) Act, 2016</strong>, the specifications for non-compliant items are amended as follows:</p><table><thead><tr><th>#</th><th>Line Item</th><th>Existing Standard</th><th>Amended Mandatory Standard</th></tr></thead><tbody>${corrRows}</tbody></table><p style="color:var(--muted);font-size:12px;margin-top:12px">Issued by: ProcureGuard Compliance Engine</p>`;
+      latestMd=`# Compliance Audit & Official Corrigendum (${parsed.ref})\n**Authority:** ${parsed.auth} | **Date:** ${today}\n\n`+parsed.items.map(x=>`- **${x.item}**: Cited "${x.cited}" -> Mandatory "${x.mandatory}" [${x.status}] (${x.risk})`).join("\n");
+      document.getElementById("emailText").textContent=`Subject: OFFICIAL CORRIGENDUM — Mandatory BIS Specification Update (${parsed.ref})\n\nDear Prospective Bidders,\n\nWith reference to Tender Notice ${parsed.ref} issued by ${parsed.auth}, please note that pursuant to Rule 144 of the General Financial Rules (GFR), 2017 and mandatory Quality Control Orders (QCOs) under the BIS Act, 2016, an Official Corrigendum has been issued updating the mandatory Indian Standard (IS) specifications.\n\nPlease ensure valid BIS/ISI/CRS licenses are enclosed with your technical bid.\n\nRegards,\nProcurement Compliance Desk\n${parsed.auth}`;
       document.getElementById("v-json").textContent=JSON.stringify(parsed,null,2);
-      showTab("report");st.classList.add("hidden");res.classList.remove("hidden");
-      btn.disabled=false;btn.textContent="Execute Autonomous BIS Audit";
+      showTab("report");idle.classList.add("hidden");res.classList.remove("hidden");
+      btn.disabled=false;btn.textContent="Run Compliance Audit";
     }
     function downloadMd(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([latestMd],{type:"text/markdown"}));a.download="ProcureGuard_Corrigendum.md";a.click()}
   </script>
-</body>
-</html>
