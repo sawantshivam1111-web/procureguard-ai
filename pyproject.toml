@@ -1,0 +1,8 @@
+[project]
+name = "procureguard-ai"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["fastapi", "uvicorn", "pydantic", "openai", "duckduckgo-search"]
+
+[tool.vercel]
+entrypoint = "api.audit:app"
